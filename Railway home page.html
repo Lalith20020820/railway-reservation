@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train Booking System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), 
+                        url(https://www.google.com/search?q=railway+sri+lanka&sca_esv=7a86b5436430bbb9&rlz=1C1CHBF_en-GBLK1175LK1175&udm=2&biw=1366&bih=633&sxsrf=AE3TifNwNOZcYtCPwpF5Xtm0nRuqjsz6qA%3A1756756604901&ei=fPq1aJPoNt2R4-EPvsL30Ac&ved=0ahUKEwiTlpGrrLiPAxXdyDgGHT7hHXoQ4dUDCBE&uact=5&oq=railway+sri+lanka&gs_lp=EgNpbWciEXJhaWx3YXkgc3JpIGxhbmthMgUQABiABDIFEAAYgAQyBRAAGIAEMgUQABiABDIFEAAYgARIthlQsQFY9RJwAXgAkAEAmAGzAaABrwqqAQQwLjEwuAEDyAEA-AEBmAILoAKiC8ICDRAAGIAEGLEDGEMYigXCAgYQABgHGB7CAgoQABiABBhDGIoFwgIHEAAYgAQYCpgDAIgGAZIHBDEuMTCgB_8lsgcEMC4xMLgHkgvCBwUyLTMuOMgHZg&sclient=img#vhid=-LsPlU7YC3WzgM&vssid=mosaic) center/cover;
+            min-height: 100vh;
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .page {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .navbar li {
+            cursor: pointer;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            color: white;
+            font-weight: 500;
+        }
+
+        .navbar li:hover, .navbar li.active {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        h1, h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-decoration: none;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #36d1dc, #5b86e5);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+        }
+
+        .train-card, .ticket-card {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+            transition: transform 0.3s ease;
+        }
+
+        .train-card:hover, .ticket-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .train-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            text-align: center;
+            padding: 10px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 8px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .seat-selection {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-width: 300px;
+            margin: 20px auto;
+        }
+
+        .seat {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .seat.available {
+            background: #e8f5e8;
+            border-color: #4caf50;
+        }
+
+        .seat.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .seat.booked {
+            background: #ffebee;
+            border-color: #f44336;
+            cursor: not-allowed;
+        }
+
+        .price-card {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .price-amount {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .navbar ul {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .train-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar" id="navbar" style="display: none;">
+            <ul>
+                <li onclick="showPage('schedule')" class="nav-item">Train Schedule</li>
+                <li onclick="showPage('availability')" class="nav-item">Check Availability</li>
+                <li onclick="showPage('booking')" class="nav-item">Book Ticket</li>
+                <li onclick="showPage('pricing')" class="nav-item">Seat Pricing</li>
+                <li onclick="showPage('account')" class="nav-item">My Account</li>
+                <li onclick="logout()" class="nav-item">Logout</li>
+            </ul>
+        </nav>
+
+        <!-- Login Page -->
+        <div id="login" class="page active">
+            <h1>🚂 Train Booking System</h1>
+            <h2>Login to Your Account</h2>
+            <form onsubmit="return login(event)">
+                <div class="form-group">
+                    <label for="loginUserId">User ID:</label>
+                    <input type="text" id="loginUserId" name="userId" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password:</label>
+                    <input type="password" id="loginPassword" name="password" required>
+                </div>
+                <button type="submit" class="btn">Login</button>
+                <button type="button" class="btn btn-secondary" onclick="showPage('signup')">Sign Up</button>
+            </form>
+        </div>
+
+        <!-- Sign Up Page -->
+        <div id="signup" class="page">
+            <h2>Create New Account</h2>
+            <form onsubmit="return signup(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="signupUserId">User ID:</label>
+                        <input type="text" id="signupUserId" name="userId" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPassword">Password:</label>
+                        <input type="password" id="signupPassword" name="password" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">First Name:</label>
+                        <input type="text" id="firstName" name="firstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name:</label>
+                        <input type="text" id="lastName" name="lastName" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="phoneNumber">Phone Number:</label>
+                        <input type="tel" id="phoneNumber" name="phoneNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nic">NIC Number:</label>
+                        <input type="text" id="nic" name="nic" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="address">Address:</label>
+                    <textarea id="address" name="address" rows="3" required></textarea>
+                </div>
+                <button type="submit" class="btn">Sign Up</button>
+                <button type="button" class="btn btn-secondary" onclick="showPage('login')">Back to Login</button>
+            </form>
+        </div>
+
+        <!-- Train Schedule Page -->
+        <div id="schedule" class="page">
+            <h2>Train Schedule</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="scheduleDate">Select Date:</label>
+                    <input type="date" id="scheduleDate" onchange="loadSchedule()">
+                </div>
+                <div class="form-group">
+                    <label for="scheduleDestination">Destination:</label>
+                    <select id="scheduleDestination" onchange="loadSchedule()">
+                        <option value="">All Destinations</option>
+                        <option value="Colombo">Colombo</option>
+                        <option value="Kandy">Kandy</option>
+                        <option value="Galle">Galle</option>
+                        <option value="Jaffna">Jaffna</option>
+                        <option value="Badulla">Badulla</option>
+                    </select>
+                </div>
+            </div>
+            <div id="scheduleResults">
+                <div class="train-card">
+                    <div class="train-info">
+                        <div class="info-item">
+                            <div class="info-label">Train</div>
+                            <div class="info-value">Express 1001</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Destination</div>
+                            <div class="info-value">Kandy</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Distance</div>
+                            <div class="info-value">116 km</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Status</div>
+                            <div class="info-value">On Time</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="train-card">
+                    <div class="train-info">
+                        <div class="info-item">
+                            <div class="info-label">Train</div>
+                            <div class="info-value">Southern Belle 2002</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Destination</div>
+                            <div class="info-value">Galle</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Distance</div>
+                            <div class="info-value">119 km</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Status</div>
+                            <div class="info-value">Delayed 15 min</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Check Availability Page -->
+        <div id="availability" class="page">
+            <h2>Check Train Availability</h2>
+            <form onsubmit="return checkAvailability(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="availDate">Travel Date:</label>
+                        <input type="date" id="availDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="availDestination">Destination:</label>
+                        <select id="availDestination" required>
+                            <option value="">Select Destination</option>
+                            <option value="Colombo">Colombo</option>
+                            <option value="Kandy">Kandy</option>
+                            <option value="Galle">Galle</option>
+                            <option value="Jaffna">Jaffna</option>
+                            <option value="Badulla">Badulla</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn">Check Availability</button>
+            </form>
+            <div id="availabilityResults"></div>
+        </div>
+
+        <!-- Book Ticket Page -->
+        <div id="booking" class="page">
+            <h2>Book Your Ticket</h2>
+            <form onsubmit="return bookTicket(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bookingDate">Travel Date:</label>
+                        <input type="date" id="bookingDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookingDestination">Destination:</label>
+                        <select id="bookingDestination" required onchange="updatePricing()">
+                            <option value="">Select Destination</option>
+                            <option value="Colombo">Colombo</option>
+                            <option value="Kandy">Kandy</option>
+                            <option value="Galle">Galle</option>
+                            <option value="Jaffna">Jaffna</option>
+                            <option value="Badulla">Badulla</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="trainSelect">Select Train:</label>
+                        <select id="trainSelect" required onchange="updateSeats()">
+                            <option value="">Select Train</option>
+                            <option value="1001">Express 1001</option>
+                            <option value="2002">Southern Belle 2002</option>
+                            <option value="3003">Northern Star 3003</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ticketCategory">Ticket Category:</label>
+                        <select id="ticketCategory" required onchange="updatePricing()">
+                            <option value="">Select Category</option>
+                            <option value="General">General</option>
+                            <option value="AC">AC</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Select Seats:</label>
+                    <div class="seat-selection" id="seatSelection"></div>
+                </div>
+                <div class="price-card">
+                    <h3>Total Price</h3>
+                    <div class="price-amount" id="totalPrice">Rs. 0.00</div>
+                    <div>Base Price + Per KM Charge</div>
+                </div>
+                <button type="submit" class="btn">Book Now</button>
+            </form>
+        </div>
+
+        <!-- Seat Pricing Page -->
+        <div id="pricing" class="page">
+            <h2>Train Seat Pricing</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="pricingDestination">Select Destination:</label>
+                    <select id="pricingDestination" onchange="updatePricingDisplay()">
+                        <option value="Colombo">Colombo</option>
+                        <option value="Kandy">Kandy</option>
+                        <option value="Galle">Galle</option>
+                        <option value="Jaffna">Jaffna</option>
+                        <option value="Badulla">Badulla</option>
+                    </select>
+                </div>
+            </div>
+            <div id="pricingDisplay">
+                <div class="price-card">
+                    <h3>General Class</h3>
+                    <div class="price-amount">Rs. 85.00</div>
+                    <div>Base: Rs. 25.00 + Rs. 0.50/km</div>
+                </div>
+                <div class="price-card">
+                    <h3>AC Class</h3>
+                    <div class="price-amount">Rs. 165.00</div>
+                    <div>Base: Rs. 50.00 + Rs. 1.00/km</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Account Page -->
+        <div id="account" class="page">
+            <h2>My Account</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <h3>Personal Information</h3>
+                    <div id="userInfo">
+                        <p><strong>User ID:</strong> <span id="accountUserId">user123</span></p>
+                        <p><strong>Name:</strong> <span id="accountName">John Doe</span></p>
+                        <p><strong>Phone:</strong> <span id="accountPhone">+94 77 123 4567</span></p>
+                        <p><strong>NIC:</strong> <span id="accountNic">123456789V</span></p>
+                        <p><strong>Address:</strong> <span id="accountAddress">123 Main St, Colombo</span></p>
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="editProfile()">Edit Profile</button>
+                </div>
+            </div>
+            <h3>My Tickets</h3>
+            <div id="userTickets">
+                <div class="ticket-card">
+                    <div class="train-info">
+                        <div class="info-item">
+                            <div class="info-label">Ticket ID</div>
+                            <div class="info-value">TK001</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Train</div>
+                            <div class="info-value">Express 1001</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Destination</div>
+                            <div class="info-value">Kandy</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Seat</div>
+                            <div class="info-value">A12</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Status</div>
+                            <div class="info-value">Confirmed</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Price</div>
+                            <div class="info-value">Rs. 85.00</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-danger" onclick="cancelTicket('TK001')">Cancel Ticket</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data storage
+        let currentUser = null;
+        let users = [];
+        let selectedSeats = [];
+        
+        const destinations = {
+            'Colombo': { distance: 0, baseGeneral: 25, baseAC: 50 },
+            'Kandy': { distance: 116, baseGeneral: 25, baseAC: 50 },
+            'Galle': { distance: 119, baseGeneral: 25, baseAC: 50 },
+            'Jaffna': { distance: 396, baseGeneral: 25, baseAC: 50 },
+            'Badulla': { distance: 292, baseGeneral: 25, baseAC: 50 }
+        };
+
+        function showPage(pageId) {
+            // Hide all pages
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update navbar active state
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            
+            // Set today's date for date inputs
+            if (pageId === 'schedule' || pageId === 'availability' || pageId === 'booking') {
+                const today = new Date().toISOString().split('T')[0];
+                const dateInputs = document.querySelectorAll('input[type="date"]');
+                dateInputs.forEach(input => {
+                    if (!input.value) input.value = today;
+                });
+            }
+        }
+
+        function login(event) {
+            event.preventDefault();
+            const userId = document.getElementById('loginUserId').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Simple validation (in real app, this would be server-side)
+            if (userId && password) {
+                currentUser = { userId: userId, name: 'John Doe' };
+                document.getElementById('navbar').style.display = 'block';
+                showPage('schedule');
+                showAlert('Login successful!', 'success');
+                return false;
+            }
+            showAlert('Invalid credentials!', 'error');
+            return false;
+        }
+
+        function signup(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const userData = Object.fromEntries(formData);
+            
+            users.push(userData);
+            showAlert('Account created successfully! Please login.', 'success');
+            showPage('login');
+            return false;
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('navbar').style.display = 'none';
+            showPage('login');
+            showAlert('Logged out successfully!', 'success');
+        }
+
+        function checkAvailability(event) {
+            event.preventDefault();
+            const date = document.getElementById('availDate').value;
+            const destination = document.getElementById('availDestination').value;
+            
+            // Mock availability data
+            const availabilityHTML = `
+                <div class="train-card">
+                    <div class="train-info">
+                        <div class="info-item">
+                            <div class="info-label">Train</div>
+                            <div class="info-value">Express 1001</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Available Seats</div>
+                            <div class="info-value">45 General, 20 AC</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Departure</div>
+                            <div class="info-value">08:30 AM</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Price</div>
+                            <div class="info-value">Rs. ${calculatePrice(destination, 'General')}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('availabilityResults').innerHTML = availabilityHTML;
+            return false;
+        }
+
+        function calculatePrice(destination, category) {
+            const dest = destinations[destination];
+            if (!dest) return 0;
+            
+            const perKmRate = category === 'AC' ? 1.00 : 0.50;
+            const basePrice = category === 'AC' ? dest.baseAC : dest.baseGeneral;
+            return (basePrice + (dest.distance * perKmRate)).toFixed(2);
+        }
+
+        function updatePricing() {
+            const destination = document.getElementById('bookingDestination').value;
+            const category = document.getElementById('ticketCategory').value;
+            
+            if (destination && category) {
+                const price = calculatePrice(destination, category);
+                const totalPrice = selectedSeats.length * parseFloat(price);
+                document.getElementById('totalPrice').textContent = `Rs. ${totalPrice.toFixed(2)}`;
+            }
+        }
+
+        function updateSeats() {
+            const seatSelection = document.getElementById('seatSelection');
+            seatSelection.innerHTML = '';
+            selectedSeats = [];
+            
+            // Generate 20 seats (A1-A20)
+            for (let i = 1; i <= 20; i++) {
+                const seat = document.createElement('div');
+                seat.className = 'seat available';
+                seat.textContent = `A${i}`;
+                seat.onclick = () => toggleSeat(seat, `A${i}`);
+                
+                // Mock some booked seats
+                if ([3, 7, 12, 18].includes(i)) {
+                    seat.className = 'seat booked';
+                    seat.onclick = null;
+                }
+                
+                seatSelection.appendChild(seat);
+            }
+        }
+
+        function toggleSeat(seatElement, seatNumber) {
+            if (seatElement.classList.contains('selected')) {
+                seatElement.classList.remove('selected');
+                seatElement.classList.add('available');
+                selectedSeats = selectedSeats.filter(s => s !== seatNumber);
+            } else {
+                seatElement.classList.remove('available');
+                seatElement.classList.add('selected');
+                selectedSeats.push(seatNumber);
+            }
+            updatePricing();
+        }
+
+        function bookTicket(event) {
+            event.preventDefault();
+            
+            if (selectedSeats.length === 0) {
+                showAlert('Please select at least one seat!', 'error');
+                return false;
+            }
+            
+            const ticketId = 'TK' + Math.floor(Math.random() * 10000);
+            showAlert(`Ticket booked successfully! Ticket ID: ${ticketId}`, 'success');
+            showPage('account');
+            return false;
+        }
+
+        function cancelTicket(ticketId) {
+            if (confirm('Are you sure you want to cancel this ticket?')) {
+                showAlert(`Ticket ${ticketId} cancelled successfully!`, 'success');
+                // Remove ticket from UI (in real app, would update database)
+                event.target.closest('.ticket-card').remove();
+            }
+        }
+
+        function editProfile() {
+            showAlert('Profile editing feature will be implemented!', 'success');
+        }
+
+        function loadSchedule() {
+            // This would normally load data from server based on selected date and destination
+            showAlert('Schedule updated!', 'success');
+        }
+
+        function updatePricingDisplay() {
+            const destination = document.getElementById('pricingDestination').value;
+            const generalPrice = calculatePrice(destination, 'General');
+            const acPrice = calculatePrice(destination, 'AC');
+            
+            document.getElementById('pricingDisplay').innerHTML = `
+                <div class="price-card">
+                    <h3>General Class</h3>
+                    <div class="price-amount">Rs. ${generalPrice}</div>
+                    <div>Base: Rs. 25.00 + Rs. 0.50/km (${destinations[destination].distance} km)</div>
+                </div>
+                <div class="price-card">
+                    <h3>AC Class</h3>
+                    <div class="price-amount">Rs. ${acPrice}</div>
+                    <div>Base: Rs. 50.00 + Rs. 1.00/km (${destinations[destination].distance} km)</div>
+                </div>
+            `;
+        }
+
+        function showAlert(message, type) {
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            
+            const container = document.querySelector('.container');
+            container.insertBefore(alert, container.firstChild);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 3000);
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default dates
+            const today = new Date().toISOString().split('T')[0];
+            const dateInputs = document.querySelectorAll('input[type="date"]');
+            dateInputs.forEach(input => input.value = today);
+        });
+    </script>
+</body>
+</html>
